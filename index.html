@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D модель поручня Ø38</title>
+<meta name="claude:search" content="Інтерактивна 3D модель пристінного поручня з нержавіючої сталі AISI 304 (труба Ø38×1,5) з кронштейнами: палець, фланець, декоративна чашечка. Модель можна обертати, наближати, розібрати вузол кріплення, змінити довжину ділянки, крок кронштейнів, торці й поверхню. Під моделлю — специфікація деталей на ділянку і на все замовлення. Схоже на 3D-переглядач товару в каталозі виробника.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a product sheet to show colleagues and the customer
+   IDEA a manufacturer's catalogue page with a turntable 3D viewer and a parts list
+   PICTURE the handrail on a corridor wall in 3D with dimension callouts; the bracket taken apart
+   COLOUR white or night ground, graphite ink, brushed-steel greys, one signal orange for dimensions
+   TYPE IBM Plex Sans 600 + IBM Plex Sans
+   LAYOUT laptop: title row, viewer wide + controls column, then parts table and assembly; phone: title, viewer, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#14171a,#e9ecef);--mute:light-dark(#59626b,#9ca5ad);--line:light-dark(#dde2e6,#2b3137);--panel:light-dark(#f2f4f6,#1a1e22);--acc:#ff5a1f;--btn:light-dark(#22272c,#e9ecef);--btnink:light-dark(#ffffff,#121417);--stage:light-dark(#e6e9ed,#1b1f24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1600px;margin:0 auto}
+h1{font-size:clamp(20px,2.4vw,28px);line-height:1.15;letter-spacing:-.015em;font-weight:600;margin:0;text-wrap:balance}
+.hd{padding-top:14px;padding-bottom:12px}
+.wide{max-width:1600px;margin:0 auto}
+h2{font-size:22px;line-height:1.2;letter-spacing:-.01em;font-weight:600;margin:0 0 12px}
+.lead{color:var(--mute);margin:0;max-width:72ch}
+.lead b{color:var(--ink);font-weight:500}
+.top{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.stage{position:relative;height:min(82svh,920px);min-height:420px;background:var(--stage);border-radius:10px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px;padding:20px;text-align:center}
+.hint{position:absolute;top:10px;left:12px;right:12px;font-size:13px;color:#4a525a;pointer-events:none;text-shadow:0 0 6px rgba(255,255,255,.8);transition:opacity .4s}
+.hint.off{opacity:0}
+.views{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px}
+.views button,.seg button,.reset{font:500 14px/1 "IBM Plex Sans",system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);cursor:pointer}
+.views button{background:rgba(255,255,255,.92);color:#14171a;border-color:rgba(0,0,0,.08)}
+.views button[aria-pressed=true]{background:#22272c;color:#fff;border-color:#22272c}
+.views button:focus-visible,.seg button:focus-visible,.reset:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tag{position:absolute;left:0;top:0;pointer-events:none;font-size:13px;line-height:1.2;white-space:nowrap;padding:4px 7px;border-radius:5px;will-change:transform;display:none}
+.tag.d{background:var(--acc);color:#fff;font-weight:500}
+.tag.p{background:#22272c;color:#fff}
+.panel{background:var(--panel);border-radius:10px;padding:16px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 22px;align-items:end}
+.ctl label,.ctl .lbl{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:500;margin-bottom:6px}
+.ctl output{font-variant-numeric:tabular-nums;color:var(--mute);font-weight:400;white-space:nowrap}
+input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--acc);cursor:pointer}
+.seg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:6px}
+.seg button{padding:0 8px}
+.seg button{background:var(--bg);color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.chk{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500;min-height:44px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.figs{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:12px 18px;align-items:end;border-top:1px solid var(--line);padding-top:14px}
+.figs div{font-size:13px;color:var(--mute);line-height:1.3}
+.figs b{display:block;font-size:22px;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.reset{background:transparent;color:var(--ink)}
+.lower{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:500;text-align:left;border-bottom:1px solid var(--ink);padding:8px 8px 8px 0}
+td{border-bottom:1px solid var(--line);padding:10px 8px 10px 0;vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td small{display:block;color:var(--mute);font-size:13px}
+ol{margin:0;padding-left:22px}
+ol li{margin-bottom:8px}
+.note{font-size:13px;color:var(--mute);margin:18px 0 0;max-width:80ch}
+@media(max-width:900px){.lower{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.figs .reset{grid-column:1/-1}}
+@media(max-width:600px){.stage{height:76svh;min-height:380px}.panel{grid-template-columns:minmax(0,1fr)}.views button{padding:0 10px;font-size:13px;flex:1 1 auto}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px;text-align:left;flex:none}.stack td:first-child{font-weight:600;text-align:left}.stack td:first-child::before{display:none}.hint{display:none}}
+</style>
+</head>
+<body>
+<header class="band hd">
+<div class="wide">
+<h1>3D модель: поручень пристінний Ø38, AISI 304</h1>
+</div>
+</header>
+<main class="band" style="padding-top:0">
+<div class="wide">
+<section class="top">
+<div class="stage" id="stage">
+<div class="load" id="load">Завантаження 3D-моделі…</div>
+<div class="hint" id="hint">Обертайте і наближайте пальцями або мишею</div>
+<div id="tags"></div>
+<div class="views" role="group" aria-label="Вид">
+<button type="button" id="v-all" aria-pressed="true">Загальний вигляд</button>
+<button type="button" id="v-node" aria-pressed="false">Вузол кріплення</button>
+<button type="button" id="v-exp" aria-pressed="false">Розібраний вузол</button>
+</div>
+</div>
+<aside class="panel" aria-label="Параметри">
+<div class="ctl"><label for="in-L">Довжина ділянки <output id="o-L">3 500 мм</output></label><input type="range" id="in-L" min="1000" max="6000" step="100" value="3500"></div>
+<div class="ctl"><label for="in-step">Крок кронштейнів <output id="o-step">до 1 000 мм</output></label><input type="range" id="in-step" min="700" max="1200" step="50" value="1000"></div>
+<div class="ctl"><span class="lbl">Торці</span><div class="seg" role="group" aria-label="Торці"><button type="button" id="e-cap" aria-pressed="true">Заглушка</button><button type="button" id="e-ret" aria-pressed="false">Загин до стіни</button></div></div>
+<div class="ctl"><span class="lbl">Поверхня</span><div class="seg" role="group" aria-label="Поверхня"><button type="button" id="f-satin" aria-pressed="true">Сатин</button><button type="button" id="f-mirror" aria-pressed="false">Дзеркало</button></div></div>
+<div class="ctl"><label for="in-ex">Розбирання вузла <output id="o-ex">0%</output></label><input type="range" id="in-ex" min="0" max="100" step="1" value="0"></div>
+<label class="chk"><input type="checkbox" id="in-dims" checked> Показувати розміри</label>
+<div class="figs">
+<div><b id="f-n">5</b>кронштейнів на ділянку</div>
+<div><b id="f-sp">775 мм</b>фактичний крок</div>
+<div><b id="f-m">7,5 кг</b>маса ділянки, орієнтовно</div>
+<div><b id="f-runs">82</b>ділянки на 284 м</div>
+<button type="button" class="reset" id="reset">Скинути параметри</button>
+</div>
+</aside>
+</section>
+</div>
+</main>
+<section class="band" style="padding-top:0">
+<div class="wrap lower">
+<div>
+<h2>Специфікація: на ділянку і на 284 м</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Деталь</th><th>Матеріал і розмір</th><th class="n">На ділянку</th><th class="n">На 284 м</th></tr></thead>
+<tbody id="spec"></tbody>
+</table>
+</div>
+</div>
+<div>
+<h2>Як зібрано</h2>
+<ol>
+<li>Палець Ø12 приварюють по центру фланця (TIG, аргон).</li>
+<li>На палець надівають декоративну чашечку, до наступного зварювання.</li>
+<li>Кронштейни приварюють до труби в кондукторі, щоб усі фланці лежали в одній площині.</li>
+<li>Торці закривають заглушками або роблять загин до стіни з розеткою.</li>
+<li>Шви зачищають, сатинують, травлять і пасивують, щоб не з'явилася іржа.</li>
+<li>На об'єкті фланець кріплять трьома дюбелями з шурупами, чашечку насувають на фланець.</li>
+</ol>
+</div>
+</div>
+<div class="wrap"><p class="note">Концепт-модель за технічною специфікацією закупівлі UA-2026-12-01-017638-a. Висота 900 мм від підлоги, відступ від стіни 62 мм, крок кронштейнів і вигляд торців — припущення, їх уточнюють на замірах. Маса — розрахункова.</p></div>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const ORDER = 284, OFF = 0.2, Y = 0.9, R = 0.019, ZC = 0.081, RB = 0.06;
+const DEF = {L: 3500, step: 1000, ends: 'cap', finish: 'satin', ex: 0, dims: true};
+const st = Object.assign({}, DEF, {view: 'all'});
+const fmt = (n, d = 0) => n.toLocaleString('uk-UA', {minimumFractionDigits: d, maximumFractionDigits: d});
+
+function counts() {
+  const L = st.L / 1000, span = L - 2 * OFF;
+  const n = Math.ceil(span / (st.step / 1000) - 1e-9) + 1;
+  const sp = n > 1 ? span / (n - 1) : 0;
+  const runs = Math.ceil(ORDER / L - 1e-9);
+  const ret = st.ends === 'ret';
+  const mass = 1.364 * L + 0.13 * n + (ret ? 0.4 : 0.02);
+  return {L, n, sp, runs, ret, mass};
+}
+
+function ui() {
+  const c = counts();
+  $('o-L').textContent = fmt(st.L) + ' мм';
+  $('o-step').textContent = 'до ' + fmt(st.step) + ' мм';
+  $('o-ex').textContent = Math.round(st.ex * 100) + '%';
+  $('in-ex').value = Math.round(st.ex * 100);
+  $('f-n').textContent = c.n;
+  $('f-sp').textContent = fmt(Math.round(c.sp * 1000)) + ' мм';
+  $('f-m').textContent = fmt(c.mass, 1) + ' кг';
+  $('f-runs').textContent = c.runs;
+  for (const [id, on] of [['e-cap', !c.ret], ['e-ret', c.ret], ['f-satin', st.finish === 'satin'], ['f-mirror', st.finish === 'mirror'], ['v-all', st.view === 'all'], ['v-node', st.view === 'node'], ['v-exp', st.view === 'exp']]) $(id).setAttribute('aria-pressed', on);
+  const tube = c.L + (c.ret ? 0 : 0);
+  const rows = [
+    ['Труба поручня', 'AISI 304, Ø38×1,5 мм, ' + (st.finish === 'satin' ? 'сатин' : 'дзеркальне полірування'), fmt(st.L) + ' мм', fmt(ORDER) + ' м + відходи'],
+    ['Палець', 'AISI 304, труба Ø12×1,5, L 60 мм, торець під «сідло» R19', c.n, fmt(c.n * c.runs)],
+    ['Фланець', 'AISI 304, Ø65×3 мм, 3 отвори Ø6', c.n, fmt(c.n * c.runs)],
+    ['Чашечка декоративна', 'AISI 304, Ø70 мм, під палець Ø12', c.n, fmt(c.n * c.runs)],
+    c.ret ? ['Загин до стіни з розеткою', 'відвід R60 з труби Ø38, розетка Ø75', 2, fmt(2 * c.runs)] : ['Заглушка торцева', 'AISI 304, Ø38, вварна', 2, fmt(2 * c.runs)],
+    ['Дюбель з шурупом', 'дюбель 6×40, шуруп 4,5×50', 3 * c.n + (c.ret ? 6 : 0), fmt((3 * c.n + (c.ret ? 6 : 0)) * c.runs)]
+  ];
+  $('spec').innerHTML = rows.map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td class="n">' + r[2] + '</td><td class="n">' + r[3] + '</td></tr>').join('');
+  for (const td of document.querySelectorAll('#spec td')) td.dataset.l = ['', 'Матеріал', 'На ділянку', 'На 284 м'][td.cellIndex];
+}
+
+let app = null;
+
+function start() {
+  ui();
+  if (!window.THREE || !THREE.OrbitControls) { $('load').textContent = 'Не вдалося завантажити 3D-бібліотеку. Перевірте з’єднання та оновіть сторінку.'; return; }
+  const stage = $('stage');
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({antialias: true}); } catch (e) { $('load').textContent = 'Цей браузер не підтримує WebGL, тому 3D-модель не відображається.'; return; }
+  $('load').remove();
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  stage.prepend(renderer.domElement);
+  const col = h => new THREE.Color(h).convertSRGBToLinear();
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(35, 1, 0.01, 60);
+
+  const es = new THREE.Scene();
+  const room = new THREE.Mesh(new THREE.BoxGeometry(12, 6, 12), new THREE.MeshBasicMaterial({color: 0x6d7279, side: THREE.BackSide}));
+  room.position.y = 2; es.add(room);
+  const lamp = (w, h, x, y, z, rx, ry, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({color: new THREE.Color(k, k, k), side: THREE.DoubleSide})); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); es.add(m); };
+  lamp(7, 1.4, 0, 4.9, 1, Math.PI / 2, 0, 5);
+  lamp(4, 2.2, 1, 2.2, 5.9, 0, 0, 2.4);
+  lamp(2, 3, -5.9, 2, 1, 0, Math.PI / 2, 1.6);
+  lamp(12, 1, 0, -0.95, 2, -Math.PI / 2, 0, 0.25);
+  const pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromScene(es, 0.03).texture;
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xb5ad9f, 0.5));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.5);
+  sun.position.set(-1.4, 3.4, 2.6); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, {left: -4, right: 4, top: 2.4, bottom: -1.2, near: 0.5, far: 10});
+  sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.008;
+  sun.target.position.set(0, 0.9, 0); scene.add(sun, sun.target);
+
+  const flat = c => new THREE.MeshStandardMaterial({color: col(c), roughness: 0.95});
+  const plane = (w, h, m, x, y, z, rx) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o.position.set(x, y, z); o.rotation.x = rx || 0; o.receiveShadow = true; scene.add(o); return o; };
+  plane(16, 2.6, flat('#f2efe9'), 0, 2.5, 0);
+  plane(16, 1.2, flat('#dfe6e2'), 0, 0.6, 0);
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(16, 0.012, 0.004), flat('#c9d2cd')); rail.position.set(0, 1.2, 0.002); scene.add(rail);
+  plane(16, 7, new THREE.MeshStandardMaterial({color: col('#b9b3a8'), roughness: 0.75}), 0, 0, 3.5, -Math.PI / 2);
+  const sk = new THREE.Mesh(new THREE.BoxGeometry(16, 0.08, 0.012), new THREE.MeshStandardMaterial({color: col('#8f877b'), roughness: 0.6})); sk.position.set(0, 0.04, 0.006); sk.receiveShadow = true; scene.add(sk);
+
+  const steel = new THREE.MeshStandardMaterial({color: col('#dfe3e6'), metalness: 1, roughness: 0.3, side: THREE.DoubleSide});
+  const steelD = new THREE.MeshStandardMaterial({color: col('#cfd4d8'), metalness: 1, roughness: 0.4});
+  const weldM = new THREE.MeshStandardMaterial({color: col('#c2b8aa'), metalness: 1, roughness: 0.5});
+  const screwM = new THREE.MeshStandardMaterial({color: col('#a3aab0'), metalness: 0.9, roughness: 0.4});
+  const dowelM = new THREE.MeshStandardMaterial({color: col('#e9e4d6'), roughness: 0.7});
+  const v2 = a => a.map(p => new THREE.Vector2(p[0], p[1]));
+  const G = {
+    flange: new THREE.CylinderGeometry(0.0325, 0.0325, 0.003, 48).rotateX(Math.PI / 2),
+    pin: new THREE.CylinderGeometry(0.006, 0.006, 0.06, 24).rotateX(Math.PI / 2),
+    cup: new THREE.LatheGeometry(v2([[0.0352, 0], [0.0352, 0.0016], [0.031, 0.0065], [0.017, 0.0135], [0.0068, 0.0178], [0.0068, 0.019]]), 48).rotateX(Math.PI / 2),
+    head: new THREE.CylinderGeometry(0.0045, 0.0042, 0.002, 16).rotateX(Math.PI / 2),
+    shank: new THREE.CylinderGeometry(0.0021, 0.0021, 0.048, 10).rotateX(Math.PI / 2),
+    dowel: new THREE.CylinderGeometry(0.003, 0.0028, 0.04, 12).rotateX(Math.PI / 2),
+    weld: new THREE.TorusGeometry(0.0066, 0.0013, 8, 28),
+    capR: new THREE.SphereGeometry(R, 32, 10, 0, Math.PI * 2, 0, Math.PI / 2).rotateZ(-Math.PI / 2).scale(0.3, 1, 1),
+    capL: new THREE.SphereGeometry(R, 32, 10, 0, Math.PI * 2, 0, Math.PI / 2).rotateZ(Math.PI / 2).scale(0.3, 1, 1)
+  };
+  class Arc extends THREE.Curve {
+    constructor(s) { super(); this.s = s; }
+    getPoint(t, v = new THREE.Vector3()) { const a = t * Math.PI / 2; return v.set(this.s * Math.sin(a) * RB, 0, (Math.cos(a) - 1) * RB); }
+  }
+
+  let model = null, parts = [], focus = null, dimF = null, dimN = null, xs = [];
+  const own = [];
+  const add = (par, g, m, x, y, z, k, mine) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; par.add(o); if (mine) own.push(g); if (k !== undefined) parts.push({o, z0: z, k}); return o; };
+
+  function build() {
+    if (model) { scene.remove(model); own.splice(0).forEach(g => g.dispose()); }
+    model = new THREE.Group(); scene.add(model); parts = [];
+    const c = counts(), L = c.L, xe = L / 2 - (c.ret ? RB : 0);
+    const tube = new THREE.Group(); model.add(tube); parts.push({o: tube, z0: 0, k: 0.23});
+    add(tube, new THREE.CylinderGeometry(R, R, 2 * xe, 56, 1, true).rotateZ(Math.PI / 2), steel, 0, Y, ZC, undefined, true);
+    for (const s of [-1, 1]) {
+      if (!c.ret) { add(tube, s > 0 ? G.capR : G.capL, steel, s * xe, Y, ZC); continue; }
+      add(tube, new THREE.TubeGeometry(new Arc(s), 24, R, 40, false), steel, s * xe, Y, ZC, undefined, true);
+      add(tube, new THREE.CylinderGeometry(R, R, ZC - RB, 40, 1, true).rotateX(Math.PI / 2), steel, s * L / 2, Y, (ZC - RB) / 2, undefined, true);
+      const ro = add(tube, G.flange, steelD, s * L / 2, Y, 0.0015); ro.scale.set(1.15, 1.15, 1);
+    }
+    const span = L - 2 * OFF;
+    xs = Array.from({length: c.n}, (_, i) => -L / 2 + OFF + (c.n > 1 ? i * span / (c.n - 1) : span / 2));
+    xs.forEach((x, i) => {
+      const b = {};
+      b.fl = add(model, G.flange, steelD, x, Y, 0.0015, 0.06);
+      b.cup = add(model, G.cup, steel, x, Y, 0.003, 0.14);
+      b.pin = add(model, G.pin, steel, x, Y, 0.033, 0.18);
+      add(model, G.weld, weldM, x, Y, 0.0034, 0.18);
+      add(model, G.weld, weldM, x, Y, 0.0612, 0.18);
+      b.sc = [];
+      for (const a of [Math.PI / 2, Math.PI * 7 / 6, Math.PI * 11 / 6]) {
+        const dx = Math.cos(a) * 0.021, dy = Math.sin(a) * 0.021;
+        b.sc.push(add(model, G.head, screwM, x + dx, Y + dy, 0.0042, 0.10));
+        add(model, G.shank, screwM, x + dx, Y + dy, 0.0042 - 0.024, 0.10);
+        add(model, G.dowel, dowelM, x + dx, Y + dy, -0.02, 0.035);
+      }
+      if (i === 0) focus = b;
+    });
+    buildDims(c);
+    explode();
+  }
+
+  const dimM = new THREE.LineBasicMaterial({color: 0xff5a1f, depthTest: false, transparent: true});
+  function seg(grp, pts) { const g = new THREE.BufferGeometry().setFromPoints(pts.map(p => new THREE.Vector3(...p))); own.push(g); const l = new THREE.LineSegments(g, dimM); l.renderOrder = 10; grp.add(l); }
+  function buildDims(c) {
+    dimF = new THREE.Group(); dimN = new THREE.Group(); model.add(dimF, dimN);
+    const L = c.L, yt = Y + 0.085, t = 0.012, yb = Y - 0.065, xh = -L / 2 - 0.14;
+    seg(dimF, [[-L / 2, yt, ZC], [L / 2, yt, ZC], [-L / 2, Y + R + 0.01, ZC], [-L / 2, yt + t, ZC], [L / 2, Y + R + 0.01, ZC], [L / 2, yt + t, ZC]]);
+    if (xs.length > 1) seg(dimF, [[xs[0], yb, ZC], [xs[1], yb, ZC], [xs[0], yb - t, ZC], [xs[0], Y - R - 0.008, ZC], [xs[1], yb - t, ZC], [xs[1], Y - R - 0.008, ZC]]);
+    seg(dimF, [[xh, 0, ZC], [xh, Y, ZC], [xh - t, 0, ZC], [xh + t, 0, ZC], [xh - t, Y, ZC], [-L / 2 - 0.01, Y, ZC]]);
+    const x0 = xs[0], yc = Y + 0.05;
+    seg(dimN, [[x0, yc, 0.001], [x0, yc, ZC - R], [x0, yc - 0.006, ZC - R], [x0, yc + 0.006, ZC - R]]);
+    tags.L.p.set(0, yt, ZC); tags.L.el.textContent = 'L = ' + fmt(st.L) + ' мм';
+    tags.S.p.set(xs.length > 1 ? (xs[0] + xs[1]) / 2 : 0, yb, ZC); tags.S.el.textContent = 'крок ' + fmt(Math.round(c.sp * 1000)) + ' мм';
+    tags.S.hide = xs.length < 2;
+    tags.H.p.set(xh, Y / 2, ZC);
+    tags.C.p.set(x0, yc + 0.012, (ZC - R) / 2);
+    tags.D.p.set(xs.length > 1 ? (xs[xs.length - 1] + xs[xs.length - 2]) / 2 : 0.3, Y - 0.06, ZC);
+  }
+
+  const tagBox = $('tags'), tags = {};
+  const mk = (id, grp, text, fn) => { const el = document.createElement('div'); el.className = 'tag ' + (grp === 'part' ? 'p' : 'd'); el.textContent = text; tagBox.append(el); tags[id] = {el, p: new THREE.Vector3(), fn, grp}; };
+  mk('L', 'far', 'L'); mk('S', 'far', 'крок'); mk('H', 'far', '900 мм від підлоги'); mk('C', 'near', '62 мм від стіни'); mk('D', 'far', 'Ø38×1,5');
+  const pp = (o, dx, dy, dz) => v => v.set(o.position.x + dx, o.position.y + dy, o.position.z + dz);
+  mk('pT', 'part', 'Труба Ø38×1,5', () => v => v.set(focus.pin.position.x + 0.03, Y + R + 0.008, ZC + parts[0].o.position.z));
+  mk('pP', 'part', 'Палець Ø12×1,5, L 60', () => pp(focus.pin, 0, -0.02, 0.01));
+  mk('pC', 'part', 'Чашечка декоративна', () => pp(focus.cup, 0, 0.068, 0.01));
+  mk('pS', 'part', 'Шурупи з дюбелями', () => pp(focus.sc[0], 0, 0.022, -0.035));
+  mk('pF', 'part', 'Фланець Ø65×3', () => pp(focus.fl, 0, -0.046, 0));
+
+  function explode() { for (const p of parts) p.o.position.z = p.z0 + p.k * st.ex; }
+
+  const ctl = new THREE.OrbitControls(cam, renderer.domElement);
+  Object.assign(ctl, {enableDamping: true, dampingFactor: 0.09, minDistance: 0.12, maxDistance: 9, maxPolarAngle: Math.PI * 0.53, minAzimuthAngle: -1.45, maxAzimuthAngle: 1.45, enablePan: true, screenSpacePanning: true});
+
+  function preset(v) {
+    const L = st.L / 1000, x0 = xs[0];
+    if (v === 'node') return {p: [x0 - 0.34, Y + 0.16, 0.33], t: [x0 + 0.02, Y - 0.01, 0.04]};
+    if (v === 'exp') return {p: [x0 - 0.52, Y + 0.2, 0.52], t: [x0 + 0.02, Y, 0.16]};
+    const t = new THREE.Vector3(L * 0.04, Y - 0.06, 0.04);
+    const dir = (cam.aspect < 1 ? new THREE.Vector3(1, 0.3, 0.5) : new THREE.Vector3(0.8, 0.22, 1)).normalize();
+    const pts = [[-L / 2, Y + 0.1], [L / 2, Y + 0.1], [-L / 2 - 0.2, Y - 0.08], [L / 2, Y - 0.08]].map(q => new THREE.Vector3(q[0], q[1], ZC));
+    const tc = cam.clone();
+    let d = 0.8;
+    for (; d < 16; d *= 1.05) {
+      tc.position.copy(t).addScaledVector(dir, d); tc.lookAt(t); tc.updateMatrixWorld(); tc.updateProjectionMatrix();
+      if (pts.every(q => { const v = q.clone().project(tc); return Math.abs(v.x) < 0.92 && Math.abs(v.y) < 0.72; })) break;
+    }
+    return {p: t.clone().addScaledVector(dir, d).toArray(), t: t.toArray()};
+  }
+  let tw = null;
+  function go(v, instant) {
+    st.view = v;
+    const to = preset(v), from = {p: cam.position.toArray(), t: ctl.target.toArray()}, ex0 = st.ex, ex1 = v === 'exp' ? 1 : 0;
+    if (instant) { cam.position.fromArray(to.p); ctl.target.fromArray(to.t); st.ex = ex1; explode(); ctl.update(); ui(); return; }
+    tw = {from, to, ex0, ex1, t0: performance.now(), dur: matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 900};
+    ui();
+  }
+
+  const pos = new THREE.Vector3();
+  function draw(now) {
+    if (tw) {
+      let k = Math.min(1, (now - tw.t0) / tw.dur); const e = k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2;
+      for (let i = 0; i < 3; i++) { cam.position.setComponent(i, tw.from.p[i] + (tw.to.p[i] - tw.from.p[i]) * e); ctl.target.setComponent(i, tw.from.t[i] + (tw.to.t[i] - tw.from.t[i]) * e); }
+      st.ex = tw.ex0 + (tw.ex1 - tw.ex0) * e; explode(); $('o-ex').textContent = Math.round(st.ex * 100) + '%'; $('in-ex').value = Math.round(st.ex * 100);
+      if (k >= 1) tw = null;
+    }
+    ctl.update();
+    renderer.render(scene, cam);
+    const boxes = [], W = stage.clientWidth, H = stage.clientHeight, showD = st.dims && st.ex < 0.04, showP = st.ex > 0.35, far = cam.position.distanceTo(ctl.target) > 0.9;
+    dimF.visible = showD && far; dimN.visible = showD && !far;
+    for (const id in tags) {
+      const t = tags[id], on = (t.grp === 'part' ? showP : showD && (t.grp === 'far') === far) && !t.hide;
+      if (!on) { t.el.style.display = 'none'; continue; }
+      if (t.fn) t.fn()(t.p);
+      pos.copy(t.p); model.localToWorld(pos); pos.project(cam);
+      const x = (pos.x + 1) / 2 * W, y = (1 - pos.y) / 2 * H;
+      t.el.style.display = 'block';
+      const hw = t.el.offsetWidth / 2 + 4;
+      const hh = t.el.offsetHeight / 2 + 2, hit = boxes.some(b => Math.abs(b[0] - x) < b[2] + hw && Math.abs(b[1] - y) < b[3] + hh);
+      if (hit || pos.z > 1 || x < hw || x > W - hw || y < 14 || y > H - 64) { t.el.style.display = 'none'; continue; }
+      boxes.push([x, y, hw, hh]);
+      t.el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px) translate(-50%,-50%)';
+    }
+    requestAnimationFrame(draw);
+  }
+
+  function size() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  const ro = new ResizeObserver(size); ro.observe(stage);
+  function theme() { const c = new THREE.Color(getComputedStyle(stage).backgroundColor); scene.background = c.convertSRGBToLinear(); }
+  const mo = new MutationObserver(theme); mo.observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme', 'class', 'style']});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
+
+  app = {
+    rebuild() { build(); ui(); },
+    finish() { steel.roughness = st.finish === 'mirror' ? 0.06 : 0.3; steelD.roughness = st.finish === 'mirror' ? 0.12 : 0.4; ui(); },
+    explode() { tw = null; explode(); ui(); },
+    go
+  };
+  renderer.domElement.addEventListener('pointerdown', () => $('hint').classList.add('off'), {once: true});
+  size(); theme(); build(); go('all', true);
+  requestAnimationFrame(draw);
+}
+
+$('in-L').addEventListener('input', e => { st.L = +e.target.value; app ? app.rebuild() : ui(); });
+$('in-step').addEventListener('input', e => { st.step = +e.target.value; app ? app.rebuild() : ui(); });
+$('in-ex').addEventListener('input', e => { st.ex = e.target.value / 100; if (st.ex > 0 && st.view === 'all') st.view = 'node'; app ? app.explode() : ui(); });
+$('in-dims').addEventListener('change', e => { st.dims = e.target.checked; });
+$('e-cap').addEventListener('click', () => { st.ends = 'cap'; app ? app.rebuild() : ui(); });
+$('e-ret').addEventListener('click', () => { st.ends = 'ret'; app ? app.rebuild() : ui(); });
+$('f-satin').addEventListener('click', () => { st.finish = 'satin'; app ? app.finish() : ui(); });
+$('f-mirror').addEventListener('click', () => { st.finish = 'mirror'; app ? app.finish() : ui(); });
+for (const v of ['all', 'node', 'exp']) $('v-' + v).addEventListener('click', () => app && app.go(v));
+$('reset').addEventListener('click', () => {
+  Object.assign(st, DEF); $('in-L').value = st.L; $('in-step').value = st.step; $('in-dims').checked = true;
+  if (app) { app.finish(); app.rebuild(); app.go('all'); } else ui();
+});
+start();
+}
+</script>
+</body>
+</html>
